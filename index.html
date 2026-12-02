@@ -1,0 +1,1805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12324A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Housekeeping Report">
+<meta name="description" content="Professional housekeeping daily report with automatic saving and PDF download.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Housekeeping Daily Report</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%2312324A'/%3E%3Cpath d='M14 31 32 16l18 15v19H38V38H26v12H14z' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1D2733;
+    --navy:#12324A;
+    --navy-deep:#0C2438;
+    --slate:#5B6B7C;
+    --muted:#7D8996;
+    --line:#D8E0E7;
+    --line-strong:#B9C4CF;
+    --paper:#FFFFFF;
+    --canvas:#EEF2F6;
+    --soft:#F7F9FB;
+    --accent:#0F766E;
+    --accent-soft:#E7F2F1;
+    --danger:#B42318;
+    --danger-soft:#FEF3F2;
+    --font-sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    --font-serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+    --radius:8px;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 16px 40px rgba(16,24,40,.07);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--canvas);color:var(--ink);
+    font-family:var(--font-sans);font-size:15px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
+  input,select{min-width:0}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .is-hidden{display:none !important}
+  .no-print{}
+  .app{max-width:1040px;margin:0 auto;padding:0 20px 96px}
+
+  /* ---------- Utility bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+    gap:16px;padding:12px 0;background:rgba(238,242,246,.94);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand-mark{
+    width:34px;height:34px;flex:none;display:grid;place-items:center;
+    border:1px solid var(--line-strong);border-radius:6px;background:var(--paper);color:var(--navy);
+  }
+  .brand-mark svg{width:18px;height:18px}
+  .brand-copy{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .brand-name{font-size:13px;font-weight:700;color:var(--navy);letter-spacing:-.01em}
+  .brand-sub{font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .topbar-actions{display:flex;align-items:center;gap:8px;flex:none}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:40px;padding:0 14px;border-radius:6px;border:1px solid transparent;
+    font-size:12px;font-weight:600;letter-spacing:.01em;white-space:nowrap;
+    transition:background .15s,border-color .15s,color .15s,box-shadow .15s;
+  }
+  .btn svg{width:15px;height:15px;flex:none}
+  .btn-primary{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 4px 12px rgba(18,50,74,.16)}
+  .btn-primary:hover{background:var(--navy-deep);border-color:var(--navy-deep)}
+  .btn-ghost{background:var(--paper);border-color:var(--line-strong);color:var(--navy)}
+  .btn-ghost:hover{background:var(--soft)}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .btn:disabled{opacity:.72;cursor:wait}
+  .spinner{
+    display:inline-block;width:12px;height:12px;flex:none;border-radius:50%;
+    border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+    animation:spin .7s linear infinite;
+  }
+  .btn-ghost .spinner{border-color:rgba(18,50,74,.2);border-top-color:var(--navy)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Document sheet ---------- */
+  .sheet{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:34px 40px 30px;
+  }
+
+  /* ---------- Report header ---------- */
+  .report-header{padding-bottom:18px;border-bottom:1px solid var(--line-strong)}
+  .report-kicker{
+    font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:6px;
+  }
+  .report-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+  .report-heading h1{
+    margin:0;font-family:var(--font-serif);font-size:36px;line-height:1.08;
+    font-weight:700;letter-spacing:-.025em;color:var(--navy);
+  }
+  .report-heading p{margin:7px 0 0;font-size:12.5px;color:var(--slate)}
+  .report-stamp{
+    flex:none;min-width:98px;padding-left:18px;border-left:1px solid var(--line);
+    text-align:left;
+  }
+  .report-stamp span{
+    display:block;font-size:9px;font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:3px;
+  }
+  .report-stamp strong{
+    display:block;font-family:var(--font-serif);font-size:22px;line-height:1.1;
+    font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;
+  }
+  .report-rule{height:1px;background:var(--line);margin:16px 0 12px}
+  .report-meta-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11.5px;color:var(--slate)}
+  .report-meta-line .meta-sep{color:#B4BEC9}
+  .report-status{
+    display:inline-flex;align-items:center;gap:6px;margin-top:8px;
+    font-size:10.5px;color:var(--muted);
+  }
+  .report-status::before{
+    content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);flex:none;
+    box-shadow:0 0 0 3px rgba(15,118,110,.10);
+  }
+  .report-status[data-tone="saving"]::before{background:#B54708;box-shadow:0 0 0 3px rgba(181,71,8,.10)}
+  .report-status[data-tone="error"]::before{background:var(--danger);box-shadow:0 0 0 3px rgba(180,35,24,.10)}
+
+  /* ---------- Detail block ---------- */
+  .meta-block{padding:22px 0 24px;border-bottom:1px solid var(--line)}
+  .block-head{display:flex;align-items:flex-start;gap:0;margin-bottom:15px}
+  .block-num,.section-num{
+    flex:none;width:38px;margin-right:14px;padding-right:14px;
+    border-right:1px solid var(--line);text-align:left;
+    font-family:var(--font-serif);font-size:15px;line-height:1.35;color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .block-head h2,.section-copy h2{
+    margin:0;font-family:var(--font-serif);font-size:19px;line-height:1.25;
+    font-weight:600;letter-spacing:-.01em;color:var(--navy);
+  }
+  .block-head p,.section-copy p{margin:3px 0 0;font-size:11.5px;line-height:1.4;color:var(--muted)}
+
+  .meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field.span2{grid-column:span 2}
+  .field label{
+    font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--slate);
+  }
+  .field input,.field select{
+    width:100%;min-height:43px;border:1px solid var(--line);border-radius:6px;
+    background:#FCFDFE;color:var(--ink);padding:10px 11px;font-size:14px;
+    outline:none;transition:border-color .15s,box-shadow .15s,background .15s;
+  }
+  .field input::placeholder{color:#9AA7B3}
+  .field input:focus,.field select:focus{
+    border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(18,50,74,.09);
+  }
+  select{appearance:none;-webkit-appearance:none;background-image:none;padding-right:32px}
+  .select-wrap{position:relative;display:block;width:100%}
+  .select-wrap select{width:100%}
+  .select-arrow{
+    position:absolute;right:11px;top:50%;transform:translateY(-50%);
+    pointer-events:none;color:var(--slate);font-size:11px;line-height:1;
+  }
+
+  /* ---------- Sections ---------- */
+  .section-card{padding:22px 0 24px;border-bottom:1px solid var(--line)}
+  .section-card:last-of-type{border-bottom:0}
+  .section-head{display:flex;align-items:flex-start;gap:0;margin-bottom:14px}
+  .section-copy{min-width:0;flex:1}
+  .section-toggle .chevron{
+    display:none;flex:none;width:28px;height:28px;margin-left:14px;border-radius:50%;
+    align-items:center;justify-content:center;color:var(--slate);
+    transition:transform .2s,background .15s;
+  }
+  .section-toggle .chevron svg{width:15px;height:15px}
+  .section-toggle:hover .chevron{background:var(--soft)}
+  .section-body{display:block}
+
+  /* ---------- Data tables ---------- */
+  .table-wrap{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  table.data-table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .data-table th{
+    background:var(--soft);color:var(--slate);text-align:left;
+    padding:9px 8px;border-bottom:1px solid var(--line);
+    font-size:9.5px;font-weight:700;letter-spacing:.065em;text-transform:uppercase;
+    vertical-align:bottom;
+  }
+  .data-table td{padding:5px 6px;border-bottom:1px solid #EDF1F5;vertical-align:middle}
+  .data-table tr:last-child td{border-bottom:0}
+  .data-table input,.data-table select{
+    width:100%;min-height:36px;border:1px solid transparent;border-radius:4px;
+    background:transparent;color:var(--ink);padding:7px 8px;font-size:13px;
+    outline:none;transition:border-color .15s,background .15s,box-shadow .15s;
+  }
+  .data-table input::placeholder{color:#A5B1BD}
+  .data-table input:hover,.data-table select:hover{border-color:#E4EAF0}
+  .data-table input:focus,.data-table select:focus{
+    border-color:var(--navy);background:#fff;box-shadow:0 0 0 2px rgba(18,50,74,.08);
+  }
+  .data-table .select-wrap select{padding-right:28px}
+  .data-table .select-arrow{right:8px;font-size:10px}
+  .data-table td.row-actions{text-align:center}
+  .remove-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    min-width:26px;min-height:26px;padding:0;border:0;border-radius:4px;
+    background:transparent;color:var(--muted);font-size:9px;font-weight:600;
+  }
+  .remove-btn:hover{background:var(--danger-soft);color:var(--danger)}
+  .remove-icon{font-size:16px;line-height:1}
+  .remove-text{display:none}
+
+  .janitor-name-cell{white-space:normal}
+  .janitor-index{
+    display:inline-block;min-width:22px;margin-right:7px;
+    font-size:9px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+  .janitor-name{font-size:12.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+  .janitor-table input,.janitor-table select{font-size:12px}
+  .janitor-table .select-wrap select{padding-right:20px}
+  .other-wrap{display:block;margin-top:4px}
+  .other-label{
+    display:block;margin-bottom:2px;font-size:8px;font-weight:700;
+    letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  }
+  .other-input{
+    display:block;width:100%;min-height:32px;margin-top:0;padding:6px 8px;
+    border:1px solid var(--line);border-radius:4px;background:#fff;
+    font-size:12px;color:var(--ink);outline:none;
+  }
+  .other-input:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(18,50,74,.08)}
+  .other-input::placeholder{color:#9AA7B3}
+  .cell-control{display:block;width:100%}
+  .print-cell-value,.print-value{display:none}
+
+  /* ---------- Totals and add buttons ---------- */
+  .total-line{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    margin-top:10px;padding-top:10px;border-top:1px solid var(--line-strong);
+  }
+  .total-line span{
+    font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--slate);
+  }
+  .total-line strong{
+    font-family:var(--font-serif);font-size:24px;line-height:1;font-weight:600;
+    color:var(--navy);font-variant-numeric:tabular-nums;
+  }
+  .add-row{
+    display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:8px 0;
+    border:0;background:none;color:var(--navy);font-size:11.5px;font-weight:600;
+  }
+  .add-row:hover{color:var(--accent)}
+  .add-row span{font-size:15px;line-height:1;font-weight:500}
+
+  /* ---------- Incident control ---------- */
+  .check-row{
+    display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;
+    border:1px solid var(--line);border-radius:6px;background:var(--soft);
+    font-size:11.5px;font-weight:500;color:var(--slate);cursor:pointer;
+  }
+  .check-row input{width:16px;height:16px;accent-color:var(--accent);flex:none}
+  .empty-note{
+    padding:14px;border:1px dashed var(--line-strong);border-radius:6px;
+    background:#FCFDFE;color:var(--slate);font-size:12px;text-align:center;
+  }
+
+  /* ---------- Print-only sign-off ---------- */
+  .signoff,.print-footer{display:none}
+
+  .app-footer{padding:16px 2px 0;color:var(--muted);font-size:10.5px;line-height:1.5}
+  .app-footer p{margin:0;max-width:620px}
+
+  /* ---------- Mobile ---------- */
+  .mobile-bar{display:none}
+
+  @media (max-width:760px){
+    body{font-size:14px}
+    .app{max-width:none;padding:0 0 88px}
+    .topbar{padding:10px 14px;background:rgba(255,255,255,.96)}
+    .topbar-actions{display:none}
+    .brand-sub{display:none}
+    .sheet{
+      border:0;border-radius:0;box-shadow:none;padding:20px 14px 26px;
+    }
+    .report-header{padding-bottom:16px}
+    .report-kicker{font-size:9px;margin-bottom:5px}
+    .report-heading{gap:14px}
+    .report-heading h1{font-size:28px;line-height:1.08}
+    .report-heading p{font-size:11.5px;margin-top:5px}
+    .report-stamp{min-width:70px;padding-left:12px}
+    .report-stamp span{font-size:8px}
+    .report-stamp strong{font-size:18px}
+    .report-rule{margin:13px 0 10px}
+    .report-meta-line{font-size:10.5px;gap:6px}
+    .report-status{font-size:10px;margin-top:7px}
+
+    .meta-block{padding:18px 0 20px}
+    .block-head{margin-bottom:13px}
+    .block-num,.section-num{width:32px;margin-right:11px;padding-right:11px;font-size:13px}
+    .block-head h2,.section-copy h2{font-size:17px}
+    .block-head p,.section-copy p{font-size:10.5px}
+    .meta-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 10px}
+    .field.span2{grid-column:1 / -1}
+    .field label{font-size:9px}
+    .field input,.field select{min-height:44px;font-size:14px;padding:10px}
+
+    .section-card{padding:16px 0 18px}
+    .section-head{margin-bottom:0;align-items:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+    .section-head .chevron{display:flex}
+    .section-card .section-body{display:none;margin-top:14px}
+    .section-card.is-open .section-body{display:block}
+    .section-card.is-open .section-toggle .chevron{transform:rotate(180deg)}
+
+    .table-wrap{border:0;border-radius:0;overflow:visible}
+    table.data-table{display:block;width:100%;table-layout:auto}
+    .data-table colgroup,.data-table col{display:none}
+    .data-table thead{display:none}
+    .data-table tbody{display:block}
+    .data-table tr{
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 10px;
+      margin:0 0 9px;padding:11px;border:1px solid var(--line);border-radius:6px;
+      background:#FCFDFE;
+    }
+    .data-table tr:last-child{margin-bottom:0}
+    .data-table td{
+      display:flex;flex-direction:column;gap:4px;padding:0;border:0;min-width:0;
+    }
+    .data-table td::before{
+      content:attr(data-label);font-size:8.5px;font-weight:700;letter-spacing:.08em;
+      text-transform:uppercase;color:var(--slate);line-height:1.2;
+    }
+    .data-table td.wide{grid-column:1 / -1}
+    .data-table td.row-actions{
+      grid-column:1 / -1;display:flex;flex-direction:row;justify-content:flex-end;padding-top:2px;
+    }
+    .data-table td.row-actions::before{display:none}
+    .data-table input,.data-table select{
+      min-height:44px;font-size:14px;border-color:var(--line);background:#fff;padding:9px 10px;
+    }
+    .data-table .select-wrap select{padding-right:30px}
+    .data-table .select-arrow{right:10px;font-size:10px}
+    .other-input{min-height:40px;font-size:13px;margin-top:1px}
+    .remove-btn{min-height:32px;padding:0 2px;color:var(--danger);font-size:10px}
+    .remove-icon{display:none}
+    .remove-text{display:inline}
+
+    .janitor-name-cell{
+      grid-column:1 / -1;flex-direction:row !important;align-items:baseline;gap:8px;
+      padding-bottom:8px !important;border-bottom:1px solid #EDF1F5 !important;
+    }
+    .janitor-name-cell::before{display:none}
+    .janitor-index{margin-right:0;font-size:9px}
+    .janitor-name{font-size:12.5px}
+
+    .total-line{grid-column:auto;margin-top:8px;padding-top:9px}
+    .total-line strong{font-size:22px}
+    .add-row{min-height:42px;font-size:11.5px}
+
+    .app-footer{display:none}
+    .mobile-bar{
+      display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;gap:8px;
+      padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+      box-shadow:0 -8px 24px rgba(16,24,40,.06);
+      backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    }
+    .mobile-bar .btn{flex:1;min-height:46px}
+    .mobile-bar .btn-ghost{flex:.72}
+  }
+
+  @media (max-width:380px){
+    .report-heading h1{font-size:25px}
+    .brand-name{font-size:12px}
+    .btn{padding:0 11px;font-size:11px}
+  }
+
+  /* ---------- Print ---------- */
+  @media print{
+    @page{
+      size:A4 portrait;
+      margin:12mm 11mm 14mm;
+    }
+    body{
+      background:#fff;color:#111;font-size:8.8pt;line-height:1.35;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    .app{max-width:none;padding:0}
+    .no-print,.topbar,.topbar-actions,.mobile-bar,.app-footer,.add-row,.remove-btn,.check-row,.chevron{display:none !important}
+    .sheet{border:0;border-radius:0;box-shadow:none;padding:0;max-width:none}
+
+    .report-header{padding-bottom:9px;border-bottom:1.5px solid var(--navy)}
+    .report-kicker{font-size:7pt;margin-bottom:3px;color:var(--accent)}
+    .report-heading h1{font-size:20pt;line-height:1.05}
+    .report-heading p{font-size:8pt;margin-top:3px}
+    .report-stamp{min-width:70pt;padding-left:10pt}
+    .report-stamp span{font-size:6.5pt}
+    .report-stamp strong{font-size:13pt}
+    .report-rule{display:none}
+    .report-meta-line{font-size:7.5pt;gap:5pt;margin-top:6px}
+    .report-status{display:none}
+
+    .meta-block{padding:9px 0 10px;border-bottom:1px solid var(--line-strong)}
+    .block-head,.section-head{gap:0;margin-bottom:7px;break-after:avoid}
+    .block-num,.section-num{
+      width:24pt;margin-right:8pt;padding-right:8pt;border-right:0.5pt solid var(--line-strong);
+      font-size:9pt;line-height:1.25;
+    }
+    .block-head h2,.section-copy h2{font-size:11pt;line-height:1.2}
+    .block-head p,.section-copy p{font-size:7.2pt;margin-top:1px}
+    .section-copy p{color:#555}
+
+    .meta-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5pt 9pt;margin-top:4px}
+    .field.span2{grid-column:span 2}
+    .field{gap:1px}
+    .field label{font-size:6.5pt;letter-spacing:.06em}
+    .field input,.field select{
+      min-height:0;border:0;border-bottom:0.5pt solid var(--line-strong);border-radius:0;
+      background:transparent;padding:1px 0 2px;font-size:8.8pt;
+    }
+    .field input::placeholder{color:transparent}
+    .field input[type="date"]{display:none !important}
+    .print-value{
+      display:block;min-height:11pt;padding:1px 0 2px;border-bottom:0.5pt solid var(--line-strong);
+      font-size:8.8pt;line-height:1.3;
+    }
+    .field select{appearance:none !important;-webkit-appearance:none !important;padding-right:0 !important}
+    .field .select-arrow{display:none !important}
+
+    .section-card{padding:9px 0 10px;border-bottom:1px solid var(--line)}
+    .section-card .section-body{display:block !important;margin-top:6px}
+    #janitors{break-inside:avoid}
+    #incidents{break-inside:avoid}
+
+    .table-wrap{border:0;border-radius:0;overflow:visible}
+    table.data-table{display:table !important;width:100%;table-layout:auto;border-collapse:collapse}
+    table.data-table colgroup{display:none !important}
+    table.data-table thead{display:table-header-group !important}
+    table.data-table tbody{display:table-row-group !important}
+    table.data-table tr{display:table-row !important;margin:0;padding:0;border:0;background:transparent}
+    table.data-table th,table.data-table td{
+      display:table-cell !important;padding:3.5pt 4pt;border-bottom:0.5pt solid var(--line-strong);
+      font-size:7.4pt;vertical-align:top;background:transparent;
+    }
+    table.data-table th{
+      background:var(--soft) !important;color:var(--navy);font-size:6.6pt;
+      letter-spacing:.04em;border-top:0.75pt solid var(--line-strong);
+      border-bottom:0.75pt solid var(--line-strong);
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    table.data-table tr:last-child td{border-bottom:0.75pt solid var(--line-strong)}
+    table.data-table td::before{display:none !important}
+    table.data-table td.wide{grid-column:auto}
+    table.data-table input,table.data-table select{
+      width:100%;min-height:0;border:0;border-radius:0;background:transparent;
+      padding:0;font-size:7.4pt;line-height:1.3;
+    }
+    table.data-table input::placeholder{color:transparent}
+    table.data-table .select-wrap,table.data-table .other-wrap{display:none !important}
+    table.data-table .cell-control input{display:none !important}
+    table.data-table .print-cell-value{display:inline !important}
+    table.data-table td.row-actions{display:none !important}
+    table.data-table tr{break-inside:avoid}
+    .janitor-name{font-size:7.4pt}
+    .janitor-index{font-size:6.4pt;min-width:14pt;margin-right:3pt}
+
+    .total-line{margin-top:5pt;padding-top:4pt;border-top:0.75pt solid var(--navy);break-inside:avoid}
+    .total-line span{font-size:7pt}
+    .total-line strong{font-size:11pt}
+    .empty-note{
+      border:0.5pt dashed var(--line-strong);border-radius:0;background:#F8FAFC !important;
+      padding:6pt;font-size:8pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+
+    .signoff{display:block;margin-top:14pt;padding-top:8pt;border-top:0.75pt solid var(--line-strong);break-inside:avoid}
+    .signoff-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18pt}
+    .signoff-item span{display:block;font-size:6.5pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--slate)}
+    .signature-line{height:22pt;border-bottom:0.5pt solid #8996A3;margin-top:2pt}
+    .signoff-item small{display:block;margin-top:2pt;font-size:6.5pt;color:var(--muted)}
+
+    .print-footer{
+      display:flex;justify-content:space-between;gap:12pt;margin-top:9pt;padding-top:5pt;
+      border-top:0.5pt solid var(--line-strong);font-size:6.8pt;color:#555;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 20h16"/><path d="M6 20V9l6-4 6 4v11"/><path d="M9 20v-6h6v6"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <span class="brand-name">Housekeeping</span>
+        <span class="brand-sub">Daily Report</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-ghost" id="newBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        New report
+      </button>
+      <button type="button" class="btn btn-primary" id="pdfBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Download PDF
+      </button>
+    </div>
+  </header>
+
+  <main class="sheet">
+
+    <header class="report-header">
+      <div class="report-kicker">Daily Operations Record</div>
+      <div class="report-heading">
+        <div>
+          <h1>Housekeeping Daily Report</h1>
+          <p>Water, janitorial, grounds, and incident log</p>
+        </div>
+        <div class="report-stamp">
+          <span>Report No.</span>
+          <strong id="headerReportNo">&mdash;</strong>
+        </div>
+      </div>
+      <div class="report-rule"></div>
+      <div class="report-meta-line">
+        <span id="headerDate">&mdash;</span>
+        <span class="meta-sep">/</span>
+        <span id="headerShift">&mdash;</span>
+        <span class="meta-sep">/</span>
+        <span id="headerLocation">&mdash;</span>
+      </div>
+      <div class="report-status no-print" id="saveStatus" role="status" aria-live="polite">Auto-saves on this device</div>
+    </header>
+
+    <section class="meta-block" aria-labelledby="metaTitle">
+      <div class="block-head">
+        <span class="block-num">00</span>
+        <div>
+          <h2 id="metaTitle">Report Details</h2>
+          <p>Shift and personnel information</p>
+        </div>
+      </div>
+      <div class="meta-grid">
+        <div class="field">
+          <label for="mDate">Date</label>
+          <input id="mDate" type="date" data-meta="date">
+          <span class="print-value" id="printDateValue"></span>
+        </div>
+        <div class="field">
+          <label for="mShift">Shift</label>
+          <span class="select-wrap">
+            <select id="mShift" data-meta="shift">
+              <option>Full Day</option><option>Morning</option><option>Afternoon</option><option>Night</option>
+            </select>
+            <span class="select-arrow" aria-hidden="true">&#9662;</span>
+          </span>
+        </div>
+        <div class="field">
+          <label for="mDay">Day</label>
+          <input id="mDay" type="text" data-meta="day" placeholder="Auto">
+        </div>
+        <div class="field">
+          <label for="mReportNo">Report No.</label>
+          <input id="mReportNo" type="number" inputmode="numeric" min="0" step="1" data-meta="reportNo" placeholder="e.g. 51">
+        </div>
+        <div class="field span2">
+          <label for="mHousekeeper">Housekeeper name</label>
+          <input id="mHousekeeper" type="text" data-meta="housekeeper" placeholder="Full name">
+        </div>
+        <div class="field span2">
+          <label for="mSupervisor">Supervisor</label>
+          <input id="mSupervisor" type="text" data-meta="supervisor" placeholder="Full name">
+        </div>
+        <div class="field span2">
+          <label for="mLocation">Location / camp</label>
+          <input id="mLocation" type="text" data-meta="location" placeholder="Site or camp name">
+        </div>
+        <div class="field span2">
+          <label for="mWeather">Weather</label>
+          <input id="mWeather" type="text" data-meta="weather" list="weatherList" placeholder="Normal">
+          <datalist id="weatherList">
+            <option value="Normal"></option><option value="Sunny"></option><option value="Cloudy"></option>
+            <option value="Rainy"></option><option value="Windy"></option>
+          </datalist>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 -->
+    <section class="section-card" id="water" aria-labelledby="waterTitle">
+      <div class="section-head section-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="waterBodyWrap">
+        <span class="section-num">01</span>
+        <div class="section-copy">
+          <h2 id="waterTitle">Water Dispenser Rounds</h2>
+          <p>Bottles placed at each dispenser during the shift.</p>
+        </div>
+        <span class="chevron" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </div>
+      <div class="section-body" id="waterBodyWrap">
+        <div class="table-wrap">
+          <table class="data-table water-table">
+            <colgroup><col style="width:34%"><col style="width:13%"><col style="width:20%"><col style="width:28%"><col style="width:5%"></colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Dispenser location</th>
+                <th scope="col">Bottles</th>
+                <th scope="col">Status</th>
+                <th scope="col">Remarks</th>
+                <th scope="col" class="no-print"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="waterBody"></tbody>
+          </table>
+        </div>
+        <div class="total-line"><span>Total bottles placed</span><strong id="waterTotal">0</strong></div>
+        <button type="button" class="add-row no-print" data-add="water"><span aria-hidden="true">+</span> Add dispenser</button>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="section-card" id="receiving" aria-labelledby="receivingTitle">
+      <div class="section-head section-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="receivingBodyWrap">
+        <span class="section-num">02</span>
+        <div class="section-copy">
+          <h2 id="receivingTitle">Bottled Water Receiving Log</h2>
+          <p>Deliveries received during the shift.</p>
+        </div>
+        <span class="chevron" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </div>
+      <div class="section-body" id="receivingBodyWrap">
+        <div class="table-wrap">
+          <table class="data-table receiving-table">
+            <colgroup><col style="width:27%"><col style="width:15%"><col style="width:14%"><col style="width:20%"><col style="width:19%"><col style="width:5%"></colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Supplier / vendor</th>
+                <th scope="col">Qty received</th>
+                <th scope="col">Time received</th>
+                <th scope="col">Condition</th>
+                <th scope="col">Received by</th>
+                <th scope="col" class="no-print"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="receivingBody"></tbody>
+          </table>
+        </div>
+        <div class="total-line"><span>Total received</span><strong id="receivingTotal">0</strong></div>
+        <button type="button" class="add-row no-print" data-add="receiving"><span aria-hidden="true">+</span> Add delivery</button>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="section-card" id="janitors" aria-labelledby="janitorsTitle">
+      <div class="section-head section-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="janitorsBodyWrap">
+        <span class="section-num">03</span>
+        <div class="section-copy">
+          <h2 id="janitorsTitle">Janitor Supervision Log</h2>
+          <p>Assign the area and task performed for each team member.</p>
+        </div>
+        <span class="chevron" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </div>
+      <div class="section-body" id="janitorsBodyWrap">
+        <div class="table-wrap">
+          <table class="data-table janitor-table">
+            <colgroup><col style="width:17%"><col style="width:25%"><col style="width:20%"><col style="width:13%"><col style="width:12%"><col style="width:13%"></colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Janitor</th>
+                <th scope="col">Assigned area</th>
+                <th scope="col">Task performed</th>
+                <th scope="col">Status</th>
+                <th scope="col">Performance</th>
+                <th scope="col">Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="janitorsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="section-card" id="weeding" aria-labelledby="weedingTitle">
+      <div class="section-head section-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="weedingBodyWrap">
+        <span class="section-num">04</span>
+        <div class="section-copy">
+          <h2 id="weedingTitle">Weeding &amp; General Housekeeping</h2>
+          <p>Grounds work, cleaning activities, and general upkeep.</p>
+        </div>
+        <span class="chevron" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </div>
+      <div class="section-body" id="weedingBodyWrap">
+        <div class="table-wrap">
+          <table class="data-table weeding-table">
+            <colgroup><col style="width:28%"><col style="width:30%"><col style="width:37%"><col style="width:5%"></colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Area</th>
+                <th scope="col">Activity</th>
+                <th scope="col">Remarks</th>
+                <th scope="col" class="no-print"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="weedingBody"></tbody>
+          </table>
+        </div>
+        <button type="button" class="add-row no-print" data-add="weeding"><span aria-hidden="true">+</span> Add activity</button>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="section-card" id="incidents" aria-labelledby="incidentsTitle">
+      <div class="section-head section-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="incidentsBodyWrap">
+        <span class="section-num">05</span>
+        <div class="section-copy">
+          <h2 id="incidentsTitle">Incidents, Issues &amp; Observations</h2>
+          <p>Anything that needs attention or follow-up.</p>
+        </div>
+        <span class="chevron" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </div>
+      <div class="section-body" id="incidentsBodyWrap">
+        <label class="check-row no-print">
+          <input type="checkbox" id="noIncidents">
+          <span>No incidents, issues, or observations this shift</span>
+        </label>
+        <div class="empty-note is-hidden" id="noIncidentNote">No incidents, issues, or observations were reported for this shift.</div>
+        <div class="table-wrap" id="incidentTableWrap">
+          <table class="data-table incident-table">
+            <colgroup><col style="width:10%"><col style="width:14%"><col style="width:24%"><col style="width:20%"><col style="width:14%"><col style="width:13%"><col style="width:5%"></colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">Location</th>
+                <th scope="col">Description of issue / incident</th>
+                <th scope="col">Action taken</th>
+                <th scope="col">Reported to</th>
+                <th scope="col">Follow-up?</th>
+                <th scope="col" class="no-print"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="incidentsBody"></tbody>
+          </table>
+        </div>
+        <button type="button" class="add-row no-print" id="addIncidentBtn" data-add="incidents"><span aria-hidden="true">+</span> Add incident / observation</button>
+      </div>
+    </section>
+
+    <section class="signoff" aria-hidden="true">
+      <div class="signoff-grid">
+        <div class="signoff-item"><span>Prepared by</span><div class="signature-line"></div><small>Housekeeper</small></div>
+        <div class="signoff-item"><span>Reviewed by</span><div class="signature-line"></div><small>Supervisor</small></div>
+        <div class="signoff-item"><span>Date</span><div class="signature-line"></div><small>&nbsp;</small></div>
+      </div>
+    </section>
+
+    <div class="print-footer">
+      <span>Housekeeping Daily Report</span>
+      <span id="printGenerated"></span>
+    </div>
+
+  </main>
+
+  <footer class="app-footer no-print">
+    <p>Entries are saved on this device. Use <strong>Download PDF</strong> to keep or share a copy. This page is unlisted.</p>
+  </footer>
+</div>
+
+<div class="mobile-bar no-print">
+  <button type="button" class="btn btn-ghost" id="newBtnMobile">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    New report
+  </button>
+  <button type="button" class="btn btn-primary" id="pdfBtnMobile">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+    Download PDF
+  </button>
+</div>
+
+<noscript>
+  <div class="app" style="padding-top:16px">
+    <div class="sheet">This report needs JavaScript enabled. Please enable JavaScript in your browser and reload the page.</div>
+  </div>
+</noscript>
+
+<script src="jspdf.umd.min.js"></script>
+<script src="jspdf.plugin.autotable.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'housekeeping-daily-report-v2';
+  const LEGACY_KEY = 'housekeeping-daily-report-v1';
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const todayISO = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+  const weekday = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso + 'T00:00:00');
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { weekday: 'long' });
+  };
+  const formatDate = (iso) => {
+    if (!iso) return '\u2014';
+    const d = new Date(iso + 'T00:00:00');
+    return Number.isNaN(d.getTime())
+      ? iso
+      : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+  };
+  const asNumber = (value) => {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : 0;
+  };
+  const formatNumber = (n) => n.toLocaleString('en-GB');
+  const normalizeName = (name) => String(name || '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+  const WATER_LOCATIONS = [
+    'Achievers Block (Up and Down)',
+    'Sunshine Block (Up and Down)',
+    'Conference Room',
+    'Phillips Block',
+    'Office Area',
+    'Safety Office',
+    'Extension Block'
+  ];
+
+  const JANITOR_CONFIG = [
+    { name: 'Chibuisi', areas: ['Achievers Block', 'Extension Block', 'Camp', 'Other'], tasks: ['Cleaning of rooms', 'Weeding', 'Other'] },
+    { name: 'Emeka', areas: ['Achievers Block', 'Extension Block', 'Camp', 'Other'], tasks: ['Cleaning of rooms', 'Weeding', 'Other'] },
+    { name: 'Ifeanyi', areas: ['Achievers Block', 'Quality Block', 'Camp', 'Other'], tasks: ['Cleaning of rooms', 'Weeding', 'Other'] },
+    { name: 'Joshua', areas: ['Achievers Block', 'Quality Block', 'Camp', 'Other'], tasks: ['Cleaning of rooms', 'Weeding', 'Other'] },
+    { name: 'Ifeoma/Hope', areas: ['Achievers Block Toilets/Bathrooms', 'Walkways/Lounge/Recreations', 'Other'], tasks: ['Cleaning', 'Sweeping/Mopping', 'Other'] },
+    { name: 'Josephine/Esther', areas: ['Achievers Block Toilets/Bathrooms', 'Walkways/Lounge/Recreations', 'Other'], tasks: ['Cleaning', 'Sweeping/Mopping', 'Other'] },
+    { name: 'Esther', areas: ['Quality Block Toilets/Bathrooms', 'Other'], tasks: ['Cleaning', 'Other'] },
+    { name: 'Ogechi', areas: ['Office Area/Toilets', 'Other'], tasks: ['Sweeping/Mopping', 'Other'] },
+    { name: 'Prince', areas: ['Office Area/Toilets', 'Other'], tasks: ['Sweeping/Mopping', 'Other'] },
+    { name: 'Godwin', areas: ['Conference Room/Clinic', 'Other'], tasks: ['Sweeping/Mopping', 'Other'] }
+  ];
+
+  const NAME_ALIASES = {
+    'hope/ifeoma': 'Ifeoma/Hope',
+    'ifeoma/hope': 'Ifeoma/Hope',
+    'chubuisi': 'Chibuisi'
+  };
+
+  function resolveJanitorConfig(name) {
+    const normalized = normalizeName(name);
+    const alias = NAME_ALIASES[normalized] || name;
+    return JANITOR_CONFIG.find((item) => normalizeName(item.name) === normalizeName(alias));
+  }
+
+  function defaultState() {
+    const date = todayISO();
+    return {
+      meta: {
+        date,
+        shift: 'Full Day',
+        housekeeper: '',
+        day: weekday(date),
+        location: 'ANOH CAMP EXCELLENCE',
+        supervisor: 'VICTOR NWACHUKWU',
+        weather: 'Normal',
+        reportNo: ''
+      },
+      water: WATER_LOCATIONS.map((location) => ({ location, bottles: '', status: 'OK', remarks: '' })),
+      receiving: Array.from({ length: 3 }, () => ({ supplier: '', qty: '', time: '', condition: 'Good', receivedBy: '' })),
+      janitors: JANITOR_CONFIG.map((config) => ({
+        name: config.name,
+        area: '', areaOther: '',
+        task: '', taskOther: '',
+        status: '', performance: '', remarks: ''
+      })),
+      weeding: Array.from({ length: 3 }, () => ({ area: 'Camp', activity: '', remarks: '' })),
+      incidents: Array.from({ length: 2 }, () => ({ time: '', location: '', description: '', action: '', reportedTo: '', followUp: '' })),
+      noIncidents: false
+    };
+  }
+
+  let state = defaultState();
+  let saveTimer = null;
+  let loadedSaved = false;
+  let previousTitle = document.title;
+
+  function displayArea(row) {
+    if (row.area === 'Other') return (row.areaOther || '').trim() || 'Other';
+    return row.area || '';
+  }
+
+  function displayTask(row) {
+    if (row.task === 'Other') return (row.taskOther || '').trim() || 'Other';
+    return row.task || '';
+  }
+
+  function blankRow(section) {
+    if (section === 'water') return { location: '', bottles: '', status: 'OK', remarks: '' };
+    if (section === 'receiving') return { supplier: '', qty: '', time: '', condition: 'Good', receivedBy: '' };
+    if (section === 'weeding') return { area: 'Camp', activity: '', remarks: '' };
+    if (section === 'incidents') return { time: '', location: '', description: '', action: '', reportedTo: '', followUp: '' };
+    return {};
+  }
+
+  function mergeSaved(saved) {
+    const base = defaultState();
+    if (!saved || typeof saved !== 'object') return base;
+
+    const merged = {
+      ...base,
+      ...saved,
+      meta: { ...base.meta, ...(saved.meta || {}) }
+    };
+
+    ['water', 'receiving', 'weeding', 'incidents'].forEach((key) => {
+      if (!Array.isArray(merged[key])) merged[key] = base[key];
+    });
+
+    const savedJanitors = Array.isArray(saved.janitors) ? saved.janitors : [];
+    merged.janitors = base.janitors.map((config) => {
+      const existing = savedJanitors.find((row) => {
+        const resolved = resolveJanitorConfig(row.name);
+        return resolved && resolved.name === config.name;
+      });
+      return existing
+        ? { ...config, ...existing, name: config.name, areaOther: existing.areaOther || '', taskOther: existing.taskOther || '' }
+        : config;
+    });
+
+    merged.noIncidents = Boolean(saved.noIncidents);
+    return merged;
+  }
+
+  function migrateLegacy(saved) {
+    const base = defaultState();
+    if (!saved || typeof saved !== 'object') return base;
+
+    const migrated = {
+      ...base,
+      ...saved,
+      meta: { ...base.meta, ...(saved.meta || {}) }
+    };
+
+    ['water', 'receiving', 'weeding', 'incidents'].forEach((key) => {
+      if (!Array.isArray(migrated[key])) migrated[key] = base[key];
+    });
+
+    const oldJanitors = Array.isArray(saved.janitors) ? saved.janitors : [];
+    migrated.janitors = base.janitors.map((config) => {
+      const old = oldJanitors.find((row) => {
+        const resolved = resolveJanitorConfig(row.name);
+        return resolved && resolved.name === config.name;
+      });
+      if (!old) return config;
+
+      let area = old.area || '';
+      let areaOther = old.areaOther || '';
+      let task = old.task || '';
+      let taskOther = old.taskOther || '';
+      let status = old.status || '';
+
+      if (area && area.toUpperCase() === 'NO WORK') {
+        area = '';
+        if (!status) status = 'No Work';
+      } else if (area && !config.areas.includes(area)) {
+        areaOther = area;
+        area = 'Other';
+      }
+
+      if (task && !config.tasks.includes(task)) {
+        taskOther = task;
+        task = 'Other';
+      }
+
+      return {
+        name: config.name,
+        area,
+        areaOther,
+        task,
+        taskOther,
+        status,
+        performance: old.performance || '',
+        remarks: old.remarks || ''
+      };
+    });
+
+    migrated.noIncidents = Boolean(saved.noIncidents);
+    return migrated;
+  }
+
+  function loadState() {
+    try {
+      const current = localStorage.getItem(STORAGE_KEY);
+      if (current) {
+        loadedSaved = true;
+        return mergeSaved(JSON.parse(current));
+      }
+
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy) {
+        const migrated = migrateLegacy(JSON.parse(legacy));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+        loadedSaved = true;
+        return migrated;
+      }
+    } catch (error) {
+      return defaultState();
+    }
+    return defaultState();
+  }
+
+  function inputHtml(type, value, section, index, field, extra = '') {
+    return `<span class="cell-control"><input type="${type}" ${extra} data-section="${section}" data-index="${index}" data-field="${field}" value="${esc(value)}"><span class="print-cell-value">${esc(value)}</span></span>`;
+  }
+
+  function selectHtml(value, options, section, index, field) {
+    const list = options.slice();
+    if (value && !list.includes(value)) list.push(value);
+    const optionsHtml = list.map((option) =>
+      `<option value="${esc(option)}"${option === value ? ' selected' : ''}>${esc(option || 'Select')}</option>`
+    ).join('');
+    return `<span class="select-wrap"><select data-section="${section}" data-index="${index}" data-field="${field}">${optionsHtml}</select><span class="select-arrow" aria-hidden="true">&#9662;</span></span>`;
+  }
+
+  function printValue(value, key = '') {
+    return `<span class="print-cell-value"${key ? ` data-print="${key}"` : ''}>${esc(value)}</span>`;
+  }
+
+  function otherInputHtml(value, section, index, field, placeholder, visible) {
+    return `<span class="other-wrap${visible ? '' : ' is-hidden'}"><span class="other-label">${esc(placeholder)}</span><input type="text" class="other-input" data-section="${section}" data-index="${index}" data-field="${field}" value="${esc(value)}" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}"></span>`;
+  }
+
+  function actionCell(section, index, label) {
+    return `<td class="row-actions"><button type="button" class="remove-btn" data-remove="${section}" data-index="${index}" aria-label="Remove ${label}"><span class="remove-icon" aria-hidden="true">&times;</span><span class="remove-text">Remove</span></button></td>`;
+  }
+
+  function renderWater() {
+    $('#waterBody').innerHTML = state.water.map((row, index) => `
+      <tr>
+        <td data-label="Dispenser location" class="wide">${inputHtml('text', row.location, 'water', index, 'location', 'placeholder="e.g. Conference Room"')}</td>
+        <td data-label="Bottles placed">${inputHtml('number', row.bottles, 'water', index, 'bottles', 'inputmode="numeric" min="0" step="1" placeholder="0"')}</td>
+        <td data-label="Status">${selectHtml(row.status, ['OK', 'Needs Attention'], 'water', index, 'status')}${printValue(row.status)}</td>
+        <td data-label="Remarks" class="wide">${inputHtml('text', row.remarks, 'water', index, 'remarks', 'placeholder="Optional"')}</td>
+        ${actionCell('water', index, 'dispenser')}
+      </tr>`).join('');
+    updateTotals();
+  }
+
+  function renderReceiving() {
+    $('#receivingBody').innerHTML = state.receiving.map((row, index) => `
+      <tr>
+        <td data-label="Supplier" class="wide">${inputHtml('text', row.supplier, 'receiving', index, 'supplier', 'placeholder="Supplier / vendor"')}</td>
+        <td data-label="Qty received">${inputHtml('number', row.qty, 'receiving', index, 'qty', 'inputmode="numeric" min="0" step="1" placeholder="0"')}</td>
+        <td data-label="Time received">${inputHtml('time', row.time, 'receiving', index, 'time')}</td>
+        <td data-label="Condition">${selectHtml(row.condition, ['Good', 'Damaged'], 'receiving', index, 'condition')}${printValue(row.condition)}</td>
+        <td data-label="Received by" class="wide">${inputHtml('text', row.receivedBy, 'receiving', index, 'receivedBy', 'placeholder="Name"')}</td>
+        ${actionCell('receiving', index, 'delivery')}
+      </tr>`).join('');
+    updateTotals();
+  }
+
+  function renderJanitors() {
+    $('#janitorsBody').innerHTML = state.janitors.map((row, index) => {
+      const config = resolveJanitorConfig(row.name) || { areas: [], tasks: [] };
+      return `
+        <tr data-index="${index}">
+          <td class="janitor-name-cell" data-label="Janitor">
+            <span class="janitor-index">${pad(index + 1)}</span>
+            <span class="janitor-name">${esc(row.name)}</span>
+          </td>
+          <td class="janitor-area wide" data-label="Assigned area">
+            ${selectHtml(row.area, ['', ...config.areas], 'janitors', index, 'area')}
+            ${otherInputHtml(row.areaOther, 'janitors', index, 'areaOther', 'Specify area', row.area === 'Other')}
+            ${printValue(displayArea(row), 'area')}
+          </td>
+          <td class="janitor-task wide" data-label="Task performed">
+            ${selectHtml(row.task, ['', ...config.tasks], 'janitors', index, 'task')}
+            ${otherInputHtml(row.taskOther, 'janitors', index, 'taskOther', 'Specify task', row.task === 'Other')}
+            ${printValue(displayTask(row), 'task')}
+          </td>
+          <td data-label="Status">${selectHtml(row.status, ['', 'Completed', 'In Progress', 'Not Done', 'No Work'], 'janitors', index, 'status')}${printValue(row.status)}</td>
+          <td data-label="Performance">${selectHtml(row.performance, ['', 'Excellent', 'Good', 'Fair', 'Poor', 'N/A'], 'janitors', index, 'performance')}${printValue(row.performance)}</td>
+          <td class="wide" data-label="Remarks">${inputHtml('text', row.remarks, 'janitors', index, 'remarks', 'placeholder="Optional"')}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function renderWeeding() {
+    $('#weedingBody').innerHTML = state.weeding.map((row, index) => `
+      <tr>
+        <td data-label="Area">${inputHtml('text', row.area, 'weeding', index, 'area', 'placeholder="Area"')}</td>
+        <td data-label="Activity">${inputHtml('text', row.activity, 'weeding', index, 'activity', 'placeholder="Activity"')}</td>
+        <td data-label="Remarks" class="wide">${inputHtml('text', row.remarks, 'weeding', index, 'remarks', 'placeholder="Optional"')}</td>
+        ${actionCell('weeding', index, 'activity')}
+      </tr>`).join('');
+  }
+
+  function renderIncidents() {
+    $('#incidentsBody').innerHTML = state.incidents.map((row, index) => `
+      <tr>
+        <td data-label="Time">${inputHtml('time', row.time, 'incidents', index, 'time')}</td>
+        <td data-label="Location">${inputHtml('text', row.location, 'incidents', index, 'location', 'placeholder="Location"')}</td>
+        <td data-label="Issue / incident" class="wide">${inputHtml('text', row.description, 'incidents', index, 'description', 'placeholder="Describe the issue"')}</td>
+        <td data-label="Action taken" class="wide">${inputHtml('text', row.action, 'incidents', index, 'action', 'placeholder="Action taken"')}</td>
+        <td data-label="Reported to">${inputHtml('text', row.reportedTo, 'incidents', index, 'reportedTo', 'placeholder="Name"')}</td>
+        <td data-label="Follow-up">${selectHtml(row.followUp, ['', 'Yes', 'No'], 'incidents', index, 'followUp')}${printValue(row.followUp)}</td>
+        ${actionCell('incidents', index, 'incident')}
+      </tr>`).join('');
+  }
+
+  const renderers = {
+    water: renderWater,
+    receiving: renderReceiving,
+    janitors: renderJanitors,
+    weeding: renderWeeding,
+    incidents: renderIncidents
+  };
+
+  function syncEmptyStates() {
+    $$('input[type="time"], select').forEach((element) => {
+      element.classList.toggle('is-empty', !element.value);
+    });
+    const printDate = $('#printDateValue');
+    if (printDate) printDate.textContent = state.meta.date ? formatDate(state.meta.date) : '';
+  }
+
+  function renderSection(section) {
+    if (renderers[section]) renderers[section]();
+    syncEmptyStates();
+  }
+
+  function renderIncidentVisibility() {
+    const hidden = Boolean(state.noIncidents);
+    $('#noIncidents').checked = hidden;
+    $('#incidentTableWrap').classList.toggle('is-hidden', hidden);
+    $('#addIncidentBtn').classList.toggle('is-hidden', hidden);
+    $('#noIncidentNote').classList.toggle('is-hidden', !hidden);
+  }
+
+  function updateTotals() {
+    const waterTotal = state.water.reduce((sum, row) => sum + asNumber(row.bottles), 0);
+    const receivingTotal = state.receiving.reduce((sum, row) => sum + asNumber(row.qty), 0);
+    $('#waterTotal').textContent = formatNumber(waterTotal);
+    $('#receivingTotal').textContent = formatNumber(receivingTotal);
+  }
+
+  function updateHeader() {
+    const meta = state.meta;
+    $('#headerReportNo').textContent = meta.reportNo || '\u2014';
+    $('#headerDate').textContent = meta.date ? formatDate(meta.date) : '\u2014';
+    $('#headerShift').textContent = meta.shift || '\u2014';
+    $('#headerLocation').textContent = meta.location || '\u2014';
+  }
+
+  function updateSelectPrint(select) {
+    const cell = select.closest('td');
+    const span = cell ? cell.querySelector('.print-cell-value') : null;
+    if (span) span.textContent = select.value || '';
+  }
+
+  function updateInputPrint(input) {
+    const control = input.closest('.cell-control');
+    const span = control ? control.querySelector('.print-cell-value') : null;
+    if (span) span.textContent = input.value || '';
+  }
+
+  function updateJanitorPrint(index) {
+    const row = state.janitors[index];
+    if (!row) return;
+    const tr = document.querySelector(`#janitorsBody tr[data-index="${index}"]`);
+    if (!tr) return;
+    const area = tr.querySelector('[data-print="area"]');
+    const task = tr.querySelector('[data-print="task"]');
+    if (area) area.textContent = displayArea(row);
+    if (task) task.textContent = displayTask(row);
+  }
+
+  function setSaveStatus(text, tone = 'saved') {
+    const element = $('#saveStatus');
+    element.textContent = text;
+    element.dataset.tone = tone;
+  }
+
+  function saveNow() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      setSaveStatus(`Saved on this device \u00b7 ${time}`, 'saved');
+    } catch (error) {
+      setSaveStatus('Could not save on this device', 'error');
+    }
+  }
+
+  function saveSoon() {
+    setSaveStatus('Saving\u2026', 'saving');
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(saveNow, 350);
+  }
+
+  function renderAll() {
+    $$('[data-meta]').forEach((element) => {
+      element.value = state.meta[element.dataset.meta] ?? '';
+    });
+    Object.keys(renderers).forEach(renderSection);
+    updateTotals();
+    updateHeader();
+    syncEmptyStates();
+    renderIncidentVisibility();
+  }
+
+  function addRow(section) {
+    if (!state[section] || section === 'janitors') return;
+    state[section].push(blankRow(section));
+    renderSection(section);
+    updateHeader();
+    saveSoon();
+    const body = document.getElementById(section + 'Body');
+    const lastRow = body ? body.lastElementChild : null;
+    if (lastRow) {
+      const firstField = lastRow.querySelector('input, select');
+      if (firstField) firstField.focus({ preventScroll: true });
+      lastRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function removeRow(section, index) {
+    if (section === 'janitors') return;
+    const rows = state[section];
+    if (!rows || !rows[index]) return;
+    if (rows.length <= 1) {
+      if (!window.confirm('Clear this entry?')) return;
+      rows[0] = blankRow(section);
+    } else {
+      if (!window.confirm('Remove this entry?')) return;
+      rows.splice(index, 1);
+    }
+    renderSection(section);
+    updateHeader();
+    saveSoon();
+  }
+
+  function newReport() {
+    if (!window.confirm('Start a new blank report? Your current entries on this device will be replaced.')) return;
+    state = defaultState();
+    saveNow();
+    renderAll();
+    collapseAllSections();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  const PDF_MARGIN = 14;
+  const PDF_COLORS = {
+    navy: [18, 50, 74],
+    ink: [29, 39, 51],
+    slate: [91, 107, 124],
+    muted: [125, 137, 150],
+    line: [216, 224, 231],
+    lineStrong: [185, 196, 207],
+    soft: [247, 249, 251],
+    white: [255, 255, 255]
+  };
+
+  function pdfValue(value) {
+    if (value === 0) return '0';
+    return value == null ? '' : String(value);
+  }
+
+  function pdfField(doc, label, value, x, y, width) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.2);
+    doc.setTextColor(...PDF_COLORS.muted);
+    doc.text(String(label).toUpperCase(), x, y);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.8);
+    doc.setTextColor(...PDF_COLORS.ink);
+    doc.text(pdfValue(value) || '\u2014', x, y + 4.3);
+
+    doc.setDrawColor(...PDF_COLORS.line);
+    doc.setLineWidth(0.2);
+    doc.line(x, y + 6.2, x + width, y + 6.2);
+  }
+
+  function pdfSectionTitle(doc, number, title, subtitle, y, pageWidth) {
+    doc.setDrawColor(...PDF_COLORS.line);
+    doc.setLineWidth(0.2);
+    doc.line(PDF_MARGIN, y - 3, pageWidth - PDF_MARGIN, y - 3);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.2);
+    doc.setTextColor(...PDF_COLORS.muted);
+    doc.text(number, PDF_MARGIN, y + 1);
+
+    doc.setDrawColor(...PDF_COLORS.line);
+    doc.line(PDF_MARGIN + 5.5, y - 2, PDF_MARGIN + 5.5, y + 6);
+
+    doc.setFont('times', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(...PDF_COLORS.navy);
+    doc.text(title, PDF_MARGIN + 9, y + 1);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.2);
+    doc.setTextColor(...PDF_COLORS.muted);
+    doc.text(subtitle, PDF_MARGIN + 9, y + 5);
+
+    return y + 9;
+  }
+
+  function pdfEnsureSpace(doc, y, needed, pageWidth, pageHeight) {
+    if (y + needed <= pageHeight - 20) return y;
+
+    doc.addPage();
+    doc.setFont('times', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(...PDF_COLORS.navy);
+    doc.text('Housekeeping Daily Report', PDF_MARGIN, 15);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    doc.setTextColor(...PDF_COLORS.muted);
+    const bits = [
+      state.meta.date ? formatDate(state.meta.date) : '',
+      state.meta.location || ''
+    ].filter(Boolean).join('   /   ');
+    doc.text(bits, pageWidth - PDF_MARGIN, 15, { align: 'right' });
+
+    doc.setDrawColor(...PDF_COLORS.lineStrong);
+    doc.setLineWidth(0.25);
+    doc.line(PDF_MARGIN, 18, pageWidth - PDF_MARGIN, 18);
+    return 25;
+  }
+
+  function pdfTable(doc, head, body, columnStyles, startY) {
+    doc.autoTable({
+      startY,
+      head: [head],
+      body,
+      theme: 'grid',
+      margin: { left: PDF_MARGIN, right: PDF_MARGIN },
+      styles: {
+        font: 'helvetica',
+        fontSize: 7.3,
+        cellPadding: 1.5,
+        lineColor: PDF_COLORS.line,
+        lineWidth: 0.1,
+        textColor: PDF_COLORS.ink,
+        overflow: 'linebreak',
+        valign: 'top'
+      },
+      headStyles: {
+        fillColor: PDF_COLORS.soft,
+        textColor: PDF_COLORS.slate,
+        fontStyle: 'bold',
+        fontSize: 6.3,
+        lineColor: PDF_COLORS.line,
+        lineWidth: 0.1
+      },
+      columnStyles
+    });
+    return doc.lastAutoTable.finalY;
+  }
+
+  function pdfTotal(doc, label, value, y, pageWidth) {
+    doc.setDrawColor(...PDF_COLORS.navy);
+    doc.setLineWidth(0.35);
+    doc.line(PDF_MARGIN, y, pageWidth - PDF_MARGIN, y);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.4);
+    doc.setTextColor(...PDF_COLORS.slate);
+    doc.text(String(label).toUpperCase(), PDF_MARGIN, y + 4.5);
+
+    doc.setFont('times', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(...PDF_COLORS.navy);
+    doc.text(pdfValue(value), pageWidth - PDF_MARGIN, y + 4.5, { align: 'right' });
+
+    return y + 9;
+  }
+
+  function buildHousekeepingPdf(jsPDF) {
+    const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    if (typeof doc.autoTable !== 'function') throw new Error('PDF table plugin is unavailable.');
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const contentWidth = pageWidth - PDF_MARGIN * 2;
+    const meta = state.meta;
+
+    // Report header
+    doc.setFont('times', 'bold');
+    doc.setFontSize(20);
+    doc.setTextColor(...PDF_COLORS.navy);
+    doc.text('Housekeeping Daily Report', PDF_MARGIN, 22);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.4);
+    doc.setTextColor(...PDF_COLORS.slate);
+    doc.text('Water, janitorial, grounds, and incident log', PDF_MARGIN, 28);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.2);
+    doc.setTextColor(...PDF_COLORS.muted);
+    doc.text('REPORT NO.', pageWidth - PDF_MARGIN, 18, { align: 'right' });
+
+    doc.setFont('times', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(...PDF_COLORS.navy);
+    doc.text(pdfValue(meta.reportNo) || '\u2014', pageWidth - PDF_MARGIN, 24, { align: 'right' });
+
+    doc.setDrawColor(...PDF_COLORS.lineStrong);
+    doc.setLineWidth(0.4);
+    doc.line(PDF_MARGIN, 32, pageWidth - PDF_MARGIN, 32);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.8);
+    doc.setTextColor(...PDF_COLORS.slate);
+    const headerLine = [
+      meta.date ? formatDate(meta.date) : '',
+      meta.shift || '',
+      meta.location || ''
+    ].filter(Boolean).join('   /   ');
+    doc.text(headerLine, PDF_MARGIN, 37);
+
+    // Report details grid
+    const gap = 5;
+    const col = (contentWidth - gap * 3) / 4;
+    const half = (contentWidth - gap) / 2;
+    let y = 47;
+
+    pdfField(doc, 'Date', meta.date ? formatDate(meta.date) : '', PDF_MARGIN, y, col);
+    pdfField(doc, 'Shift', meta.shift, PDF_MARGIN + col + gap, y, col);
+    pdfField(doc, 'Day', meta.day, PDF_MARGIN + 2 * (col + gap), y, col);
+    pdfField(doc, 'Report No.', meta.reportNo, PDF_MARGIN + 3 * (col + gap), y, col);
+    y += 12;
+
+    pdfField(doc, 'Housekeeper Name', meta.housekeeper, PDF_MARGIN, y, half);
+    pdfField(doc, 'Supervisor', meta.supervisor, PDF_MARGIN + half + gap, y, half);
+    y += 12;
+
+    pdfField(doc, 'Location / Camp', meta.location, PDF_MARGIN, y, half);
+    pdfField(doc, 'Weather', meta.weather, PDF_MARGIN + half + gap, y, half);
+    y += 12;
+
+    // 01 Water
+    y = pdfSectionTitle(doc, '01', 'Water Dispenser Rounds', 'Bottles placed at each dispenser during the shift.', y, pageWidth);
+    y = pdfTable(
+      doc,
+      ['Dispenser location', 'Bottles', 'Status', 'Remarks'],
+      state.water.map((row) => [pdfValue(row.location), pdfValue(row.bottles), pdfValue(row.status), pdfValue(row.remarks)]),
+      { 0: { cellWidth: 70 }, 1: { cellWidth: 18, halign: 'right' }, 2: { cellWidth: 36 }, 3: { cellWidth: 58 } },
+      y
+    );
+    const waterTotal = state.water.reduce((sum, row) => sum + asNumber(row.bottles), 0);
+    y = pdfTotal(doc, 'Total bottles placed', waterTotal, y + 2, pageWidth) + 4;
+
+    // 02 Receiving
+    y = pdfSectionTitle(doc, '02', 'Bottled Water Receiving Log', 'Deliveries received during the shift.', y, pageWidth);
+    y = pdfTable(
+      doc,
+      ['Supplier / vendor', 'Qty received', 'Time received', 'Condition', 'Received by'],
+      state.receiving.map((row) => [pdfValue(row.supplier), pdfValue(row.qty), pdfValue(row.time), pdfValue(row.condition), pdfValue(row.receivedBy)]),
+      { 0: { cellWidth: 50 }, 1: { cellWidth: 24, halign: 'right' }, 2: { cellWidth: 26 }, 3: { cellWidth: 36 }, 4: { cellWidth: 46 } },
+      y
+    );
+    const receivingTotal = state.receiving.reduce((sum, row) => sum + asNumber(row.qty), 0);
+    y = pdfTotal(doc, 'Total received', receivingTotal, y + 2, pageWidth) + 4;
+
+    // 03 Janitors
+    y = pdfEnsureSpace(doc, y, 100, pageWidth, pageHeight);
+    y = pdfSectionTitle(doc, '03', 'Janitor Supervision Log', 'Area and task performed by each team member.', y, pageWidth);
+    y = pdfTable(
+      doc,
+      ['Janitor', 'Assigned area', 'Task performed', 'Status', 'Performance', 'Remarks'],
+      state.janitors.map((row) => [
+        row.name,
+        displayArea(row),
+        displayTask(row),
+        pdfValue(row.status),
+        pdfValue(row.performance),
+        pdfValue(row.remarks)
+      ]),
+      {
+        0: { cellWidth: 27 },
+        1: { cellWidth: 45 },
+        2: { cellWidth: 42 },
+        3: { cellWidth: 24 },
+        4: { cellWidth: 23 },
+        5: { cellWidth: 21 }
+      },
+      y
+    );
+    y += 7;
+
+    // 04 Weeding
+    y = pdfEnsureSpace(doc, y, 44, pageWidth, pageHeight);
+    y = pdfSectionTitle(doc, '04', 'Weeding & General Housekeeping', 'Grounds work, cleaning activities, and general upkeep.', y, pageWidth);
+    y = pdfTable(
+      doc,
+      ['Area', 'Activity', 'Remarks'],
+      state.weeding.map((row) => [pdfValue(row.area), pdfValue(row.activity), pdfValue(row.remarks)]),
+      { 0: { cellWidth: 55 }, 1: { cellWidth: 55 }, 2: { cellWidth: 72 } },
+      y
+    );
+    y += 7;
+
+    // 05 Incidents
+    y = pdfEnsureSpace(doc, y, 44, pageWidth, pageHeight);
+    y = pdfSectionTitle(doc, '05', 'Incidents, Issues & Observations', 'Anything that needs attention or follow-up.', y, pageWidth);
+    if (state.noIncidents) {
+      doc.setFillColor(...PDF_COLORS.soft);
+      doc.setDrawColor(...PDF_COLORS.lineStrong);
+      doc.setLineWidth(0.2);
+      doc.rect(PDF_MARGIN, y, contentWidth, 10, 'FD');
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.4);
+      doc.setTextColor(...PDF_COLORS.slate);
+      doc.text('No incidents, issues, or observations were reported for this shift.', pageWidth / 2, y + 6, { align: 'center' });
+      y += 14;
+    } else {
+      y = pdfTable(
+        doc,
+        ['Time', 'Location', 'Description of issue / incident', 'Action taken', 'Reported to', 'Follow-up'],
+        state.incidents.map((row) => [pdfValue(row.time), pdfValue(row.location), pdfValue(row.description), pdfValue(row.action), pdfValue(row.reportedTo), pdfValue(row.followUp)]),
+        { 0: { cellWidth: 16 }, 1: { cellWidth: 27 }, 2: { cellWidth: 49 }, 3: { cellWidth: 40 }, 4: { cellWidth: 28 }, 5: { cellWidth: 22 } },
+        y
+      );
+      y += 4;
+    }
+
+    // Sign-off
+    y = pdfEnsureSpace(doc, y, 38, pageWidth, pageHeight);
+    doc.setDrawColor(...PDF_COLORS.lineStrong);
+    doc.setLineWidth(0.3);
+    doc.line(PDF_MARGIN, y, pageWidth - PDF_MARGIN, y);
+
+    const signGap = 8;
+    const signWidth = (contentWidth - signGap * 2) / 3;
+    const signLabels = ['PREPARED BY', 'REVIEWED BY', 'DATE'];
+    const signCaptions = ['Housekeeper', 'Supervisor', ''];
+    signLabels.forEach((label, index) => {
+      const x = PDF_MARGIN + index * (signWidth + signGap);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(6.2);
+      doc.setTextColor(...PDF_COLORS.slate);
+      doc.text(label, x, y + 4);
+
+      doc.setDrawColor(137, 150, 163);
+      doc.setLineWidth(0.25);
+      doc.line(x, y + 18, x + signWidth, y + 18);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(6.2);
+      doc.setTextColor(...PDF_COLORS.muted);
+      doc.text(signCaptions[index], x, y + 21);
+    });
+
+    // Footer on every page
+    const generated = new Date().toLocaleString('en-GB', {
+      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+    const pageCount = doc.getNumberOfPages();
+    for (let page = 1; page <= pageCount; page += 1) {
+      doc.setPage(page);
+      const footerY = pageHeight - 8;
+      doc.setDrawColor(...PDF_COLORS.line);
+      doc.setLineWidth(0.2);
+      doc.line(PDF_MARGIN, footerY - 4, pageWidth - PDF_MARGIN, footerY - 4);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(6.2);
+      doc.setTextColor(...PDF_COLORS.muted);
+      doc.text('Housekeeping Daily Report', PDF_MARGIN, footerY);
+      doc.text('Generated: ' + generated, pageWidth / 2, footerY, { align: 'center' });
+      doc.text(`Page ${page} of ${pageCount}`, pageWidth - PDF_MARGIN, footerY, { align: 'right' });
+    }
+
+    const datePart = (meta.date || todayISO()).replace(/[^0-9-]/g, '');
+    doc.save(`Housekeeping-Daily-Report-${datePart}.pdf`);
+  }
+
+  function setPdfBusy(busy) {
+    $$('#pdfBtn, #pdfBtnMobile').forEach((button) => {
+      if (!button.dataset.originalHtml) button.dataset.originalHtml = button.innerHTML;
+      button.disabled = busy;
+      button.innerHTML = busy
+        ? '<span class="spinner" aria-hidden="true"></span> Preparing PDF\u2026'
+        : button.dataset.originalHtml;
+    });
+  }
+
+  function downloadPdf() {
+    const jsPDF = window.jspdf && window.jspdf.jsPDF;
+    if (!jsPDF) {
+      window.alert('The PDF generator could not load. Please check your internet connection and try again.');
+      return;
+    }
+
+    setPdfBusy(true);
+    window.setTimeout(() => {
+      try {
+        buildHousekeepingPdf(jsPDF);
+      } catch (error) {
+        console.error(error);
+        window.alert('Sorry, the PDF could not be created. Please try again.');
+      } finally {
+        setPdfBusy(false);
+      }
+    }, 40);
+  }
+
+  const mobileQuery = window.matchMedia('(max-width: 760px)');
+
+  function setCardExpanded(card, expanded) {
+    card.classList.toggle('is-open', expanded);
+    const head = card.querySelector('.section-toggle');
+    if (head) head.setAttribute('aria-expanded', String(expanded));
+  }
+
+  function collapseAllSections() {
+    $$('.section-card').forEach((card) => setCardExpanded(card, false));
+  }
+
+  function toggleCard(card) {
+    if (!mobileQuery.matches) return;
+    const willOpen = !card.classList.contains('is-open');
+    $$('.section-card').forEach((other) => {
+      if (other !== card) setCardExpanded(other, false);
+    });
+    setCardExpanded(card, willOpen);
+    if (willOpen) {
+      const head = card.querySelector('.section-toggle');
+      if (head) {
+        const top = head.getBoundingClientRect().top + window.scrollY - 64;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+    }
+  }
+
+  function syncAccordions() {
+    const mobile = mobileQuery.matches;
+    $$('.section-card').forEach((card) => {
+      const head = card.querySelector('.section-toggle');
+      if (!head) return;
+      head.setAttribute('aria-expanded', mobile ? String(card.classList.contains('is-open')) : 'true');
+    });
+  }
+
+  function setupAccordions() {
+    $$('.section-card').forEach((card) => {
+      const head = card.querySelector('.section-toggle');
+      if (!head) return;
+      head.addEventListener('click', () => toggleCard(card));
+      head.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggleCard(card);
+        }
+      });
+    });
+    syncAccordions();
+  }
+
+  function onEdit(event) {
+    const element = event.target.closest('[data-field], [data-meta]');
+    if (!element) return;
+
+    if (element.dataset.meta) {
+      const key = element.dataset.meta;
+      state.meta[key] = element.value;
+      if (key === 'date') {
+        state.meta.day = weekday(element.value);
+        const dayInput = $('[data-meta="day"]');
+        if (dayInput) dayInput.value = state.meta.day;
+      }
+      updateHeader();
+      syncEmptyStates();
+    } else {
+      const { section, index, field } = element.dataset;
+      const row = state[section] ? state[section][Number(index)] : null;
+      if (!row) return;
+
+      row[field] = element.value;
+
+      if (section === 'water' || section === 'receiving') updateTotals();
+
+      if (section === 'janitors') {
+        if (field === 'area' || field === 'task') {
+          const cell = element.closest('td');
+          const otherWrap = cell ? cell.querySelector('.other-wrap') : null;
+          const otherInput = cell ? cell.querySelector('.other-input') : null;
+          if (otherWrap) {
+            const show = element.value === 'Other';
+            otherWrap.classList.toggle('is-hidden', !show);
+            if (show && otherInput) otherInput.focus({ preventScroll: true });
+          }
+          updateJanitorPrint(Number(index));
+        } else if (field === 'areaOther' || field === 'taskOther') {
+          updateJanitorPrint(Number(index));
+        } else if (element.tagName === 'SELECT') {
+          updateSelectPrint(element);
+        } else if (element.tagName === 'INPUT') {
+          updateInputPrint(element);
+        }
+      } else if (element.tagName === 'SELECT') {
+        updateSelectPrint(element);
+      } else if (element.tagName === 'INPUT') {
+        updateInputPrint(element);
+      }
+
+      syncEmptyStates();
+    }
+
+    saveSoon();
+  }
+
+  function onClick(event) {
+    const add = event.target.closest('[data-add]');
+    if (add) {
+      addRow(add.dataset.add);
+      return;
+    }
+
+    const remove = event.target.closest('[data-remove]');
+    if (remove) {
+      removeRow(remove.dataset.remove, Number(remove.dataset.index));
+      return;
+    }
+
+    if (event.target.closest('#pdfBtn') || event.target.closest('#pdfBtnMobile')) {
+      downloadPdf();
+      return;
+    }
+
+    if (event.target.closest('#newBtn') || event.target.closest('#newBtnMobile')) {
+      newReport();
+    }
+  }
+
+  $('#noIncidents').addEventListener('change', (event) => {
+    state.noIncidents = event.target.checked;
+    renderIncidentVisibility();
+    saveSoon();
+  });
+
+  document.addEventListener('input', onEdit);
+  document.addEventListener('change', onEdit);
+  document.addEventListener('click', onClick);
+
+  window.addEventListener('beforeprint', () => {
+    const now = new Date();
+    $('#printGenerated').textContent = 'Generated: ' + now.toLocaleString('en-GB', {
+      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+  });
+
+  window.addEventListener('afterprint', () => {
+    document.title = previousTitle;
+  });
+
+  window.addEventListener('pagehide', saveNow);
+  mobileQuery.addEventListener('change', syncAccordions);
+
+  state = loadState();
+  renderAll();
+  setupAccordions();
+
+  if (loadedSaved) {
+    setSaveStatus('Saved report loaded', 'saved');
+  } else {
+    setSaveStatus('Auto-saves on this device', 'saved');
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+HOUSEKEEPING DAILY REPORT — GITHUB PAGES UPLOAD GUIDE
+=====================================================
+
+WHAT YOU ARE UPLOADING
+- index.html — the complete app (HTML, CSS and application JavaScript)
+- jspdf.umd.min.js — PDF generator library
+- jspdf.plugin.autotable.min.js — PDF table plugin
+- .nojekyll — an empty file that tells GitHub Pages not to process the site with Jekyll
+
+Keep all four files in the same folder (the repository root). The PDF button
+will not work if the two .js files are missing.
+
+STEP 1 — CREATE THE REPOSITORY
+1. Sign in to GitHub.
+2. Go to https://github.com/new
+3. Repository name: housekeeping-daily-report
+4. Visibility: Public (free GitHub Pages requires a public repository)
+5. Do not add a README, .gitignore, or license unless you want one.
+6. Click Create repository.
+
+STEP 2 — UPLOAD THE FILES
+1. On the new repository page, click Add file → Upload files.
+2. Drag in index.html, jspdf.umd.min.js, jspdf.plugin.autotable.min.js and .nojekyll.
+   - If your computer hides .nojekyll, use Add file → Create new file, name it
+     .nojekyll, leave it empty, and click Commit new file.
+3. Commit changes (for example: "Add housekeeping daily report").
+
+STEP 3 — ENABLE GITHUB PAGES
+1. Open Settings → Pages.
+2. Under Build and deployment, set Source to Deploy from a branch.
+3. Branch: main
+4. Folder: / (root)
+5. Click Save.
+6. Wait 1–3 minutes for GitHub to publish the site.
+
+STEP 4 — OPEN ON YOUR PHONE
+Your link will be:
+https://YOUR-GITHUB-USERNAME.github.io/housekeeping-daily-report/
+
+Open it in Chrome or Safari. Use Share → Add to Home Screen for an app-like
+shortcut on your phone.
+
+HOW TO USE THE REPORT
+- Tap a section header to open it.
+- Fill in the report. Entries save automatically in that phone's browser.
+- For each janitor, choose the assigned area and task from the dropdowns.
+  Choosing "Other" opens a text box where you can type the exact area or task.
+- Tap Download PDF. The app creates and downloads a PDF file directly — there is
+  no print dialog.
+  - On iPhone, if the PDF opens in a preview instead of downloading, use
+    Share → Save to Files.
+- Tap New report to clear the form for the next day.
+
+UPDATING THE APP LATER
+1. Replace index.html in the repository (Add file → Upload files, or edit the
+   file directly).
+2. Commit the change.
+3. GitHub Pages rebuilds automatically in 1–3 minutes.
+
+PRIVACY
+- GitHub Pages on a free account uses a public repository, so the HTML source —
+  including the staff roster and site name — is publicly visible in the repo.
+- The page uses noindex/nofollow and is unlisted, but anyone with the URL can
+  open it. Do not post the link publicly.
+- Data typed into the form is stored only in the phone's browser (localStorage).
+  It is not uploaded to GitHub.
+
+TROUBLESHOOTING
+- 404: Confirm index.html is at the repository root, not inside a folder.
+  Wait a few minutes after enabling Pages.
+- Old version still showing: hard-refresh the page or wait for the Pages build.
+- Download PDF says the PDF generator could not load: make sure
+  jspdf.umd.min.js and jspdf.plugin.autotable.min.js are uploaded to the
+  repository root next to index.html.
+- Custom domain: Settings → Pages → Custom domain.
+
+PDF LIBRARIES
+jsPDF and jsPDF-AutoTable are MIT-licensed open-source libraries.
+
+QR CODE
+Once the GitHub Pages URL is live, send me the final URL and I will generate a
+QR code for the phone.

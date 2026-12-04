@@ -856,10 +856,10 @@
   ];
 
   const JANITOR_CONFIG = [
-    { name: 'Chibuisi', areas: ['Achievers Block', 'Extension Block', 'Camp', 'Other'], tasks: ['Cleaning of rooms', 'Weeding', 'Other'] },
-    { name: 'Emeka', areas: ['Achievers Block', 'Extension Block', 'Camp', 'Other'], tasks: ['Cleaning of rooms', 'Weeding', 'Other'] },
-    { name: 'Ifeanyi', areas: ['Achievers Block', 'Quality Block', 'Camp', 'Other'], tasks: ['Cleaning of rooms', 'Weeding', 'Other'] },
-    { name: 'Joshua', areas: ['Achievers Block', 'Quality Block', 'Camp', 'Other'], tasks: ['Cleaning of rooms', 'Weeding', 'Other'] },
+    { name: 'Chibuisi', areas: ['Achievers Block/Extension Block', 'Camp', 'Other'], tasks: ['Cleaning of rooms', 'Weeding', 'Other'] },
+    { name: 'Emeka', areas: ['Achievers Block/Extension Block', 'Camp', 'Other'], tasks: ['Cleaning of rooms', 'Weeding', 'Other'] },
+    { name: 'Ifeanyi', areas: ['Achievers Block/Quality Block', 'Camp', 'Other'], tasks: ['Cleaning of rooms', 'Weeding', 'Other'] },
+    { name: 'Joshua', areas: ['Achievers Block/Quality Block', 'Camp', 'Other'], tasks: ['Cleaning of rooms', 'Weeding', 'Other'] },
     { name: 'Ifeoma/Hope', areas: ['Achievers Block Toilets/Bathrooms', 'Walkways/Lounge/Recreations', 'Other'], tasks: ['Cleaning', 'Sweeping/Mopping', 'Other'] },
     { name: 'Josephine/Esther', areas: ['Achievers Block Toilets/Bathrooms', 'Walkways/Lounge/Recreations', 'Other'], tasks: ['Cleaning', 'Sweeping/Mopping', 'Other'] },
     { name: 'Esther', areas: ['Quality Block Toilets/Bathrooms', 'Other'], tasks: ['Cleaning', 'Other'] },
@@ -878,6 +878,32 @@
     const normalized = normalizeName(name);
     const alias = NAME_ALIASES[normalized] || name;
     return JANITOR_CONFIG.find((item) => normalizeName(item.name) === normalizeName(alias));
+  }
+
+  function normalizeJanitorArea(area, config) {
+    const value = String(area || '').trim();
+
+    if (config.name === 'Ifeanyi' || config.name === 'Joshua') {
+      if (
+        value === 'Achievers Block' ||
+        value === 'Quality Block' ||
+        value === 'Achievers Block/Extension Block'
+      ) {
+        return 'Achievers Block/Quality Block';
+      }
+    }
+
+    if (config.name === 'Chibuisi' || config.name === 'Emeka') {
+      if (
+        value === 'Achievers Block' ||
+        value === 'Extension Block' ||
+        value === 'Achievers Block/Quality Block'
+      ) {
+        return 'Achievers Block/Extension Block';
+      }
+    }
+
+    return value;
   }
 
   function defaultState() {
@@ -951,7 +977,14 @@
         return resolved && resolved.name === config.name;
       });
       return existing
-        ? { ...config, ...existing, name: config.name, areaOther: existing.areaOther || '', taskOther: existing.taskOther || '' }
+        ? {
+            ...config,
+            ...existing,
+            name: config.name,
+            area: normalizeJanitorArea(existing.area, config),
+            areaOther: existing.areaOther || '',
+            taskOther: existing.taskOther || ''
+          }
         : config;
     });
 
@@ -981,7 +1014,7 @@
       });
       if (!old) return config;
 
-      let area = old.area || '';
+      let area = normalizeJanitorArea(old.area, config);
       let areaOther = old.areaOther || '';
       let task = old.task || '';
       let taskOther = old.taskOther || '';
